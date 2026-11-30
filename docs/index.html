@@ -64,7 +64,7 @@
       <button type="button" data-tipo="billete" aria-pressed="true">Billete</button>
       <button type="button" data-tipo="divisa" aria-pressed="false">Divisa</button>
     </div>
-    <p class="hint">Billete: operaciones en efectivo. Divisa: operaciones en cuenta. Confirmá cuál corresponde según la norma o el criterio que apliques.</p>
+    <p class="hint">Billete: operaciones en efectivo. Divisa: operaciones en cuenta; tiene su propia fecha, que puede ser anterior a la del billete. Confirmá cuál corresponde según la norma o el criterio que apliques.</p>
   </header>
 
   <section class="card" id="hoy" aria-live="polite"><p class="empty">Cargando cotización…</p></section>
@@ -141,7 +141,10 @@
   function diasDe(t) {
     const m = new Map();
     for (const r of hist) {
-      if (tiene(r, t)) m.set(r.fecha, { fecha: r.fecha, hora: r.hora, compra: r[CAMPOS[t][0]], venta: r[CAMPOS[t][1]] });
+      if (!tiene(r, t)) continue;
+      // La divisa trae su propia fecha, que puede ser anterior a la del billete.
+      const f = t === "divisa" ? (r.divisa_fecha || r.fecha) : r.fecha;
+      m.set(f, { fecha: f, hora: t === "divisa" ? null : r.hora, compra: r[CAMPOS[t][0]], venta: r[CAMPOS[t][1]] });
     }
     return [...m.values()].sort((a, b) => a.fecha.localeCompare(b.fecha));
   }

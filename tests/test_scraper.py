@@ -12,6 +12,17 @@ def test_parse_number():
     assert scraper.parse_number("1575,00") == 1575.0
     assert scraper.parse_number("1.575,50") == 1575.5
     assert scraper.parse_number("$ 980") == 980.0
+    # tabla de divisas: punto decimal y 4 decimales
+    assert scraper.parse_number("1596.0000") == 1596.0
+    assert scraper.parse_number("1605.5000") == 1605.5
+    # solo puntos de miles
+    assert scraper.parse_number("1.575") == 1575.0
+    assert scraper.parse_number("1.575.000") == 1575000.0
+
+
+def test_num_re_acepta_ambos_formatos():
+    for s in ["1575,00", "1.575,50", "1596.0000", "980"]:
+        assert scraper.NUM_RE.fullmatch(s), s
 
 
 def test_parse_cotizacion_toma_billetes_y_no_divisas():
@@ -23,6 +34,7 @@ def test_parse_cotizacion_toma_billetes_y_no_divisas():
         "venta": 1625.0,
         "divisa_compra": 1590.0,
         "divisa_venta": 1610.0,
+        "divisa_fecha": "2026-11-26",
     }
 
 

@@ -42,7 +42,7 @@ USER_AGENT = os.getenv(
 )
 
 DOLAR_RE = re.compile(r"d[oó]lar\s*u\.?\s*s\.?\s*a", re.IGNORECASE)
-NUM_RE = re.compile(r"\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+(?:,\d+)?")
+NUM_RE = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
 FECHA_RE = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
 HORA_RE = re.compile(r"Hora\s+Actualizaci[oó]n:\s*(\d{1,2}:\d{2})", re.IGNORECASE)
 
@@ -74,10 +74,14 @@ def fetch_html(url: str = BNA_URL, intentos: int = 3, espera: float = 5.0) -> st
 # Parseo
 # --------------------------------------------------------------------------- #
 def parse_number(texto: str) -> float:
-    """'1575,00' -> 1575.0 ; '1.575,50' -> 1575.5"""
+    """'1575,00' -> 1575.0 ; '1.575,50' -> 1575.5 ; '1596.0000' -> 1596.0"""
     t = texto.strip().replace("$", "").replace(" ", "")
-    if "," in t:
+    if "," in t:  # formato argentino: punto de miles, coma decimal
         t = t.replace(".", "").replace(",", ".")
+    elif t.count(".") == 1 and len(t.split(".")[1]) != 3:
+        pass  # punto decimal (la tabla de divisas trae 4 decimales: 1596.0000)
+    else:
+        t = t.replace(".", "")  # solo puntos de miles: 1.575 o 1.575.000
     return float(t)
 
 
@@ -129,6 +133,8 @@ def parse_cotizacion(html: str) -> dict:
         divisa = filas[1] if len(filas) > 1 else None
     if divisa:
         registro["divisa_compra"], registro["divisa_venta"] = divisa[1], divisa[2]
+        # La tabla de divisas puede traer su propia fecha (distinta de la del billete)
+        registro["divisa_fecha"] = _buscar_fecha(divisa[0]) or fecha
     else:
         log.warning("No encontré la cotización de divisa; se guarda solo billete")
     return registro
@@ -155,7 +161,7 @@ def agregar(historial: list[dict], registro: dict) -> bool:
     """Agrega el registro si es distinto del último. Devuelve True si agregó."""
     if historial:
         ult = historial[-1]
-        clave = ("fecha", "hora", "compra", "venta", "divisa_compra", "divisa_venta")
+        clave = ("fecha", "hora", "compra", "venta", "divisa_compra", "divisa_venta", "divisa_fecha")
         if all(ult.get(k) == registro.get(k) for k in clave):
             return False
     historial.append(registro)
