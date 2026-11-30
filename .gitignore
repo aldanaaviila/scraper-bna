@@ -1,8 +1,0 @@
-.env
-*.json.bak
-__pycache__/
-.pytest_cache/
-.venv/
-# Nunca subir credenciales de Google
-*credentials*.json
-service_account*.json
