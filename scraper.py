@@ -43,7 +43,8 @@ USER_AGENT = os.getenv(
 
 DOLAR_RE = re.compile(r"d[oó]lar\s*u\.?\s*s\.?\s*a", re.IGNORECASE)
 NUM_RE = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
-FECHA_RE = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
+# El BNA escribe la fecha sin ceros a la izquierda los primeros días/meses: "1/12/2026", "5/9/2026"
+FECHA_RE = re.compile(r"(?<!\d)(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)")
 HORA_RE = re.compile(r"Hora\s+Actualizaci[oó]n:\s*(\d{1,2}:\d{2})", re.IGNORECASE)
 
 
@@ -145,7 +146,7 @@ def _buscar_fecha(nodo) -> str | None:
     if not m:
         return None
     dd, mm, aaaa = m.groups()
-    return f"{aaaa}-{mm}-{dd}"
+    return f"{aaaa}-{mm.zfill(2)}-{dd.zfill(2)}"
 
 
 # --------------------------------------------------------------------------- #

@@ -45,6 +45,26 @@ def _tabla(fecha, compra, venta):
     )
 
 
+@pytest.mark.parametrize(
+    "texto, esperado",
+    [
+        ("1/12/2026", "2026-12-01"),   # día sin cero (caso real del 1/12/2026)
+        ("5/9/2026", "2026-09-05"),    # día y mes sin cero
+        ("30/11/2026", "2026-11-30"),  # formato con dos dígitos
+        ("09/03/2026", "2026-03-09"),
+    ],
+)
+def test_fechas_con_y_sin_ceros(texto, esperado):
+    html = f"<div id='billetes'>{_tabla(texto, '1580,00', '1630,00')}</div>"
+    assert scraper.parse_cotizacion(html)["fecha"] == esperado
+
+
+def test_no_toma_fragmento_de_una_fecha_mas_larga():
+    # "11/12/2026" no debe leerse como "1/12/2026"
+    html = f"<div id='billetes'>{_tabla('11/12/2026', '1580,00', '1630,00')}</div>"
+    assert scraper.parse_cotizacion(html)["fecha"] == "2026-12-11"
+
+
 def test_parse_divisa_sin_ids_usa_segunda_tabla():
     html = "<html><body>" + _tabla("27/11/2026", "1575,00", "1625,00") + _tabla("27/11/2026", "1590,00", "1610,00") + "</body></html>"
     r = scraper.parse_cotizacion(html)
