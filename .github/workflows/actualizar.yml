@@ -2,9 +2,10 @@ name: Actualizar cotización
 
 on:
   schedule:
-    # Cada 30 min, lunes a viernes, 10:00-17:59 hora Argentina (UTC-3 = 13-20 UTC).
-    # GitHub puede demorar o saltear algunas ejecuciones programadas.
-    - cron: "*/30 13-20 * * 1-5"
+    # Cada 30 min, lunes a viernes, de 10:07 a 17:37 hora Argentina (UTC-3 = 13-20 UTC).
+    # Se usan los minutos 7 y 37 y no :00/:30 porque GitHub demora o descarta
+    # las ejecuciones programadas justo al inicio de cada hora, cuando hay más carga.
+    - cron: "7,37 13-20 * * 1-5"
   workflow_dispatch: # permite correrlo a mano desde la pestaña Actions
 
 permissions:
