@@ -1,10 +1,10 @@
 {
- "fecha": "2026-12-03",
- "hora": "17:02",
+ "fecha": "2026-12-04",
+ "hora": "17:03",
  "compra": 1595.0,
  "venta": 1645.0,
- "divisa_compra": 1609.0,
- "divisa_venta": 1618.0,
- "divisa_fecha": "2026-12-03",
- "capturado_utc": "2026-12-04T08:34:14+00:00"
+ "divisa_compra": 1612.0,
+ "divisa_venta": 1621.0,
+ "divisa_fecha": "2026-12-04",
+ "capturado_utc": "2026-12-04T21:27:28+00:00"
 }
