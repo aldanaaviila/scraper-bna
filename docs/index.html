@@ -6,10 +6,14 @@
 <link rel="icon" href="data:,">
 <title>dólar·bna · Cotización del dólar del Banco Nación</title>
 <meta name="description" content="Cotización del dólar billete y divisa del Banco Nación con conversor, historial, cierres de mes y descarga en CSV. Gratis y de código abierto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg:#f1efeb; --card:#fff; --ink:#1c1c1a; --muted:#6a6a64; --soft:#f1efeb; --line:#e7e4dd;
     --lime:#d9f26b; --purple:#ddd6f5; --peach:#f3c9b9; --mint:#c8e0d4;
+    --num:Manrope,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     --pos:#1e7a45; --neg:#bf3b2b; --negbg:#f8d9d2;
   }
   * { box-sizing:border-box; }
@@ -42,7 +46,7 @@
   .etiqueta { color:var(--muted); font-size:.98rem; }
 
   /* Precio grande */
-  .precio { font-weight:800; letter-spacing:-.045em; line-height:1; font-variant-numeric:tabular-nums; }
+  .precio { font-family:var(--num); font-weight:800; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; }
   .precio .sym { font-size:.42em; letter-spacing:0; margin-right:4px; vertical-align:baseline; }
   .precio .dec { color:#77776f; }
   .gran .precio { font-size:clamp(3.6rem, 9vw, 6rem); margin:30px 0 18px; }
@@ -61,8 +65,8 @@
   /* Conversor y fecha */
   .conv .row, .fechaCard .row { margin-bottom:14px; }
   .campo { display:flex; align-items:baseline; gap:8px; border-bottom:1px solid var(--line); padding-bottom:12px; margin:6px 0 16px; }
-  .campo .pref { font-size:2.1rem; font-weight:800; color:#77776f; letter-spacing:-.03em; }
-  .campo input { border:0; background:transparent; font:inherit; font-size:2.1rem; font-weight:800; letter-spacing:-.03em; width:100%; min-width:0; padding:0; color:var(--ink); }
+  .campo .pref { font-family:var(--num); font-size:2.1rem; font-weight:800; color:#77776f; letter-spacing:-.03em; }
+  .campo input { border:0; background:transparent; font:inherit; font-family:var(--num); font-size:2.1rem; font-weight:800; letter-spacing:-.03em; width:100%; min-width:0; padding:0; color:var(--ink); }
   .campo input:focus-visible { outline:none; }
   .campo:focus-within { border-bottom-color:var(--ink); }
   .conv .precio, .fechaCard .precio { font-size:clamp(2.2rem,4.6vw,3rem); margin:4px 0 8px; }
@@ -76,7 +80,7 @@
   .ico { flex:0 0 auto; width:48px; height:48px; border-radius:15px; display:grid; place-items:center; }
   .ico svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .stat small { display:block; color:var(--muted); font-size:.88rem; line-height:1.2; }
-  .stat b { display:block; font-size:1.35rem; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .stat b { display:block; font-family:var(--num); font-weight:800; font-size:1.35rem; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
   .pos { color:var(--pos); } .neg { color:var(--neg); }
   .stats-nota { margin:0 0 20px 6px; }
 
@@ -91,7 +95,7 @@
   .mes .info { flex:1; min-width:0; }
   .mes .info b { display:block; font-size:1.05rem; }
   .mes .info small { color:var(--muted); }
-  .mes .val { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .mes .val { text-align:right; font-family:var(--num); font-weight:800; font-variant-numeric:tabular-nums; }
   .mes .val small { display:block; font-weight:600; font-size:.85rem; color:var(--muted); }
   .mes .val small.pos { color:var(--pos); }
   .mes .val small.neg { color:var(--neg); }
