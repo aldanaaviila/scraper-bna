@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>dólar·bna · Cotización del dólar del Banco Nación</title>
+<meta name="description" content="Cotización del dólar billete y divisa del Banco Nación con conversor, historial, cierres de mes y descarga en CSV. Gratis y de código abierto.">
+<style>
+  :root {
+    --bg:#f1efeb; --card:#fff; --ink:#1c1c1a; --muted:#6a6a64; --soft:#f1efeb; --line:#e7e4dd;
+    --lime:#d9f26b; --purple:#ddd6f5; --peach:#f3c9b9; --mint:#c8e0d4;
+    --pos:#1e7a45; --neg:#bf3b2b; --negbg:#f8d9d2;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:36px 24px 56px; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid #9a8be0; outline-offset:2px; }
+
+  /* Encabezado */
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:22px; }
+  .brand { font-size:1.9rem; font-weight:800; letter-spacing:-.03em; line-height:1.1; }
+  .brand span { color:var(--muted); }
+  .head p { margin:4px 0 0; color:var(--muted); font-size:.95rem; }
+
+  /* Selectores tipo pastilla */
+  .pills { display:inline-flex; gap:2px; padding:4px; border-radius:999px; background:transparent; }
+  .pills.fondo { background:var(--soft); }
+  .pills button { border:0; background:transparent; padding:9px 18px; border-radius:999px; font-weight:600; color:var(--muted); }
+  .pills button[aria-pressed=true] { background:var(--lime); color:var(--ink); }
+
+  /* Grilla */
+  .layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:20px; align-items:stretch; }
+  .col { display:grid; gap:20px; grid-template-rows:auto 1fr; }
+  .card { background:var(--card); border-radius:30px; padding:30px; }
+  .gran { grid-row:1 / span 2; position:relative; overflow:hidden;
+    background:radial-gradient(ellipse 70% 55% at 92% 0%, #e6dffb 0%, rgba(230,223,251,0) 100%),
+               radial-gradient(ellipse 80% 45% at 8% 100%, #d9ece2 0%, rgba(217,236,226,0) 100%), #fff; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .etiqueta { color:var(--muted); font-size:.98rem; }
+
+  /* Precio grande */
+  .precio { font-weight:800; letter-spacing:-.045em; line-height:1; font-variant-numeric:tabular-nums; }
+  .precio .sym { font-size:.42em; letter-spacing:0; margin-right:4px; vertical-align:baseline; }
+  .precio .dec { color:#77776f; }
+  .gran .precio { font-size:clamp(3.6rem, 9vw, 6rem); margin:30px 0 18px; }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; }
+  .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 16px; font-size:.92rem; font-weight:600; }
+  .chip.var { background:var(--lime); border-color:var(--lime); }
+  .chip.var.baja { background:var(--negbg); border-color:var(--negbg); color:var(--neg); }
+  .actualizada { color:var(--muted); font-size:.86rem; margin:12px 0 0; }
+
+  /* Gráfico */
+  .grafico { position:relative; margin-top:18px; }
+  .grafico svg { width:100%; height:auto; display:block; touch-action:pan-y; }
+  .ejex { display:flex; justify-content:space-between; color:var(--muted); font-size:.85rem; margin-top:6px; }
+  .tip { position:absolute; pointer-events:none; background:var(--ink); color:#fff; font-size:.82rem; font-weight:600; padding:5px 10px; border-radius:10px; white-space:nowrap; transform:translate(-50%,-130%); display:none; }
+
+  /* Conversor y fecha */
+  .conv .row, .fechaCard .row { margin-bottom:14px; }
+  .campo { display:flex; align-items:baseline; gap:8px; border-bottom:1px solid var(--line); padding-bottom:12px; margin:6px 0 16px; }
+  .campo .pref { font-size:2.1rem; font-weight:800; color:#77776f; letter-spacing:-.03em; }
+  .campo input { border:0; background:transparent; font:inherit; font-size:2.1rem; font-weight:800; letter-spacing:-.03em; width:100%; min-width:0; padding:0; color:var(--ink); }
+  .campo input:focus-visible { outline:none; }
+  .campo:focus-within { border-bottom-color:var(--ink); }
+  .conv .precio, .fechaCard .precio { font-size:clamp(2.2rem,4.6vw,3rem); margin:4px 0 8px; }
+  .nota { color:var(--muted); font-size:.88rem; margin:0; }
+  .aviso { background:#fbf3d6; border-radius:12px; padding:8px 12px; font-size:.86rem; margin:0 0 10px; }
+  input[type=date] { width:100%; font:inherit; font-size:1.02rem; padding:13px 16px; border:0; border-radius:14px; background:var(--soft); color:var(--ink); margin-bottom:14px; }
+
+  /* Estadísticas */
+  .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; margin:20px 0 6px; }
+  .stat { background:#fff; border-radius:26px; padding:18px 20px; display:flex; align-items:center; gap:14px; }
+  .ico { flex:0 0 auto; width:48px; height:48px; border-radius:15px; display:grid; place-items:center; }
+  .ico svg { width:22px; height:22px; fill:none; stroke:var(--ink); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .stat small { display:block; color:var(--muted); font-size:.88rem; line-height:1.2; }
+  .stat b { display:block; font-size:1.35rem; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .pos { color:var(--pos); } .neg { color:var(--neg); }
+  .stats-nota { margin:0 0 20px 6px; }
+
+  /* Cierres */
+  .cierres h2 { font-size:1.35rem; letter-spacing:-.02em; margin:0; }
+  .btn { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:#fff; border-radius:999px; padding:11px 20px; font-weight:600; }
+  .btn.lima { background:var(--lime); border-color:var(--lime); }
+  .btn svg { width:18px; height:18px; fill:none; stroke:var(--ink); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .lista { margin-top:12px; }
+  .mes { display:flex; align-items:center; gap:16px; padding:16px 0; border-top:1px solid var(--line); }
+  .mes:first-child { border-top:0; }
+  .mes .info { flex:1; min-width:0; }
+  .mes .info b { display:block; font-size:1.05rem; }
+  .mes .info small { color:var(--muted); }
+  .mes .val { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .mes .val small { display:block; font-weight:600; font-size:.85rem; color:var(--muted); }
+  .mes .val small.pos { color:var(--pos); }
+  .mes .val small.neg { color:var(--neg); }
+
+  details.ayuda { margin-top:20px; background:#fff; border-radius:26px; padding:20px 26px; }
+  details.ayuda summary { cursor:pointer; font-weight:700; }
+  details.ayuda dl { margin:10px 0 0; } details.ayuda dt { font-weight:700; margin-top:10px; }
+  details.ayuda dd { margin:2px 0 0; color:var(--muted); }
+
+  .vacio { color:var(--muted); }
+  footer { margin:24px 6px 0; color:var(--muted); font-size:.85rem; }
+  footer a { color:var(--ink); }
+
+  @media (max-width:900px) {
+    .layout { grid-template-columns:1fr; }
+    .gran { grid-row:auto; }
+    .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  }
+  @media (max-width:520px) {
+    main { padding:24px 14px 40px; }
+    .card { padding:22px; border-radius:26px; }
+    .head { flex-direction:column; }
+    .stat { padding:14px; gap:10px; }
+    .ico { width:40px; height:40px; }
+    .stat b { font-size:1.1rem; }
+    .mes { gap:12px; }
+    .cierres .row .acciones { width:100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div>
+      <div class="brand">dólar<span>·bna</span></div>
+      <p>Cotización del Banco de la Nación Argentina</p>
+    </div>
+    <div class="pills" id="tipo" role="group" aria-label="Tipo de cotización">
+      <button type="button" data-tipo="billete" aria-pressed="true">Billete</button>
+      <button type="button" data-tipo="divisa" aria-pressed="false">Divisa</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Tarjeta grande: precio y gráfico -->
+    <section class="card gran" aria-live="polite">
+      <div class="row">
+        <span class="etiqueta" id="etiquetaGran">Dólar Billete · Venta</span>
+        <div class="pills fondo" id="rango" role="group" aria-label="Período del gráfico">
+          <button type="button" data-rango="7" aria-pressed="false">7 días</button>
+          <button type="button" data-rango="30" aria-pressed="true">30 días</button>
+          <button type="button" data-rango="90" aria-pressed="false">90 días</button>
+        </div>
+      </div>
+      <div class="precio" id="precioGran"><span class="sym">$</span>—</div>
+      <div class="chips" id="chips"></div>
+      <p class="actualizada" id="actualizada"></p>
+      <div class="grafico" id="grafico"></div>
+      <div class="ejex" id="ejex"></div>
+    </section>
+
+    <div class="col">
+      <!-- Conversor -->
+      <section class="card conv">
+        <div class="row">
+          <span class="etiqueta">Conversor USD a pesos</span>
+          <div class="pills fondo" id="lado" role="group" aria-label="Qué precio usar">
+            <button type="button" data-lado="venta" aria-pressed="true">Venta</button>
+            <button type="button" data-lado="compra" aria-pressed="false">Compra</button>
+          </div>
+        </div>
+        <label class="nota" for="monto">Monto en USD</label>
+        <div class="campo"><span class="pref">US$</span><input type="number" id="monto" min="0" step="0.01" value="100" inputmode="decimal"></div>
+        <div class="nota" id="convEtiqueta">Equivale a</div>
+        <div class="precio" id="convResultado"><span class="sym">$</span>—</div>
+        <p class="nota" id="convPie"></p>
+      </section>
+
+      <!-- Cotización por fecha -->
+      <section class="card fechaCard">
+        <div class="etiqueta" style="margin-bottom:14px">Cotización por fecha</div>
+        <label class="nota" for="fecha" style="display:block;margin-bottom:8px">Elegí un día</label>
+        <input type="date" id="fecha">
+        <div id="fechaAviso"></div>
+        <div class="precio" id="fechaPrecio"><span class="sym">$</span>—</div>
+        <p class="nota" id="fechaPie"></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- Estadísticas del período -->
+  <div class="stats" id="stats"></div>
+  <p class="nota stats-nota" id="statsNota"></p>
+
+  <!-- Cierres de mes -->
+  <section class="card cierres">
+    <div class="row">
+      <h2>Cierres de mes</h2>
+      <div class="row acciones" style="gap:10px">
+        <button type="button" class="btn lima" id="csvRango"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>CSV del período</button>
+        <button type="button" class="btn" id="csvCierres"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>CSV de cierres</button>
+      </div>
+    </div>
+    <div class="lista" id="cierres"></div>
+  </section>
+
+  <details class="ayuda">
+    <summary>¿Cómo se lee esta página?</summary>
+    <dl>
+      <dt>Compra y venta</dt><dd>Compra: lo que el banco paga por cada dólar que vos le vendés. Venta: lo que el banco cobra por cada dólar que vos le comprás. La venta siempre es mayor.</dd>
+      <dt>Billete y divisa</dt><dd>Billete: dólares en efectivo. Divisa: operaciones por cuenta o transferencia, con su propia fecha (puede ser anterior a la del billete). Consultá con tu contador cuál corresponde en tu caso.</dd>
+      <dt>Cotización por fecha</dt><dd>Si el día elegido no tuvo cotización (fin de semana o feriado), se muestra la del último día hábil anterior. El conversor usa esa misma fecha.</dd>
+      <dt>Promedio, máximo, mínimo y variación</dt><dd>Se calculan sobre la venta del período elegido arriba (7, 30 o 90 días).</dd>
+      <dt>Cierre de mes</dt><dd>La última cotización registrada de cada mes. El mes en curso se marca como parcial.</dd>
+      <dt>CSV</dt><dd>Un archivo que se abre directo en Excel en español.</dd>
+    </dl>
+  </details>
+
+  <footer>
+    Fuente: <a href="https://www.bna.com.ar/Personas">bna.com.ar/Personas</a>, billete y divisa. Proyecto de código abierto: <a href="https://github.com/aldanaaviila/scraper-bna">ver en GitHub</a>.
+    Datos informativos y no oficiales: antes de usarlos en un documento contable o fiscal, confirmá la cotización y el criterio aplicable.
+  </footer>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ARS = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", minimumFractionDigits: 2 });
+  const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  const fechaAR = (iso) => iso.split("-").reverse().join("/");
+  const diaMes = (iso) => iso.slice(8) + "/" + iso.slice(5, 7);
+  const mesTxt = (ym) => MESES[+ym.slice(5, 7) - 1] + " " + ym.slice(0, 4);
+  const pct = (n) => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(1).replace(".", ",") + "%";
+  const coma = (n) => (n == null ? "" : n.toFixed(2).replace(".", ","));
+  const avg = (arr, k) => arr.reduce((a, x) => a + x[k], 0) / arr.length;
+  const round2 = (n) => Math.round(n * 100) / 100;
+  const addDias = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  // Precio con el símbolo chico y los decimales en gris
+  function precioHTML(n) {
+    const [e, d] = Math.abs(n).toFixed(2).split(".");
+    return `<span class="sym">$</span>${e.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}<span class="dec">,${d}</span>`;
+  }
+
+  const CAMPOS = { billete: ["compra", "venta"], divisa: ["divisa_compra", "divisa_venta"] };
+  let hist = [], tipo = "billete", rango = 30, lado = "venta";
+
+  const tiene = (r, t) => r[CAMPOS[t][0]] != null && r[CAMPOS[t][1]] != null;
+
+  // Una cotización por día (la última registrada), ordenada. La divisa usa su propia fecha.
+  function diasDe(t) {
+    const m = new Map();
+    for (const r of hist) {
+      if (!tiene(r, t)) continue;
+      const f = t === "divisa" ? (r.divisa_fecha || r.fecha) : r.fecha;
+      m.set(f, { fecha: f, hora: t === "divisa" ? null : r.hora, compra: r[CAMPOS[t][0]], venta: r[CAMPOS[t][1]] });
+    }
+    return [...m.values()].sort((a, b) => a.fecha.localeCompare(b.fecha));
+  }
+
+  // Última cotización con fecha <= iso (último día hábil registrado hasta esa fecha)
+  function hasta(dias, iso) {
+    let r = null;
+    for (const d of dias) { if (d.fecha <= iso) r = d; else break; }
+    return r;
+  }
+
+  const enRango = (dias) => {
+    const desde = addDias(dias[dias.length - 1].fecha, -(rango - 1));
+    return dias.filter((d) => d.fecha >= desde);
+  };
+
+  // ---------- Tarjeta grande ----------
+  function renderGran(dias) {
+    const r = dias[dias.length - 1], s = enRango(dias);
+    const v = (s[s.length - 1].venta / s[0].venta - 1) * 100;
+    $("etiquetaGran").textContent = `Dólar ${cap(tipo)} · Venta`;
+    $("precioGran").innerHTML = precioHTML(r.venta);
+    $("chips").innerHTML =
+      `<span class="chip">Compra ${ARS.format(r.compra)}</span>` +
+      `<span class="chip">Venta ${ARS.format(r.venta)}</span>` +
+      `<span class="chip var ${v < 0 ? "baja" : ""}" title="Cambio de la venta en el período elegido (${s.length} cotizaciones)">Variación ${pct(v)}</span>`;
+    $("actualizada").textContent = `Cotización del ${fechaAR(r.fecha)}${r.hora ? " · " + r.hora + " h" : ""}`;
+    renderGrafico(s);
+  }
+
+  function renderGrafico(pts) {
+    const box = $("grafico");
+    if (pts.length < 2) { box.innerHTML = '<p class="vacio">El gráfico aparece cuando hay al menos dos días de datos.</p>'; $("ejex").innerHTML = ""; return; }
+    const W = 640, H = 280, L = 6, R = 6, T = 14, B = 8;
+    let min = Math.min(...pts.map((p) => p.venta)), max = Math.max(...pts.map((p) => p.venta));
+    if (min === max) { min -= 1; max += 1; }
+    const pad = (max - min) * 0.12; min -= pad; max += pad;
+    const x = (i) => L + (i * (W - L - R)) / (pts.length - 1);
+    const y = (v) => T + ((max - v) * (H - T - B)) / (max - min);
+    const linea = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.venta).toFixed(1)}`).join(" ");
+    const area = `${linea} L${x(pts.length - 1).toFixed(1)},${H - B} L${x(0).toFixed(1)},${H - B} Z`;
+    box.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de la venta">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d9f26b" stop-opacity=".95"/><stop offset="1" stop-color="#d9f26b" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="${area}" fill="url(#g)"/>
+        <path d="${linea}" fill="none" stroke="#1c1c1a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle id="mk" r="5" fill="#1c1c1a" stroke="#fff" stroke-width="2" style="display:none"/>
+      </svg><div class="tip" id="tip"></div>`;
+    const mid = pts[Math.round((pts.length - 1) / 2)];
+    $("ejex").innerHTML = `<span>${diaMes(pts[0].fecha)}</span><span>${diaMes(mid.fecha)}</span><span>${diaMes(pts[pts.length - 1].fecha)}</span>`;
+
+    // Valor al pasar el mouse o tocar el gráfico
+    const svg = box.querySelector("svg"), mk = $("mk"), tip = $("tip");
+    const mostrar = (ev) => {
+      const rc = svg.getBoundingClientRect();
+      const rel = ((ev.clientX - rc.left) / rc.width) * W;
+      const i = Math.max(0, Math.min(pts.length - 1, Math.round(((rel - L) / (W - L - R)) * (pts.length - 1))));
+      const cx = x(i), cy = y(pts[i].venta);
+      mk.setAttribute("cx", cx); mk.setAttribute("cy", cy); mk.style.display = "block";
+      tip.textContent = `${diaMes(pts[i].fecha)} · ${ARS.format(pts[i].venta)}`;
+      tip.style.left = `${(cx / W) * rc.width}px`; tip.style.top = `${(cy / H) * rc.height}px`; tip.style.display = "block";
+    };
+    const ocultar = () => { mk.style.display = "none"; tip.style.display = "none"; };
+    svg.addEventListener("pointermove", mostrar);
+    svg.addEventListener("pointerdown", mostrar);
+    svg.addEventListener("pointerleave", ocultar);
+  }
+
+  // ---------- Conversor y cotización por fecha ----------
+  function renderFechaYConversor(dias) {
+    const f = $("fecha").value || dias[dias.length - 1].fecha;
+    const r = hasta(dias, f);
+
+    // Cotización por fecha
+    if (!r) {
+      $("fechaAviso").innerHTML = "";
+      $("fechaPrecio").innerHTML = '<span class="sym">$</span>—';
+      $("fechaPie").textContent = `No hay cotización registrada hasta el ${fechaAR(f)}. El registro empieza el ${fechaAR(dias[0].fecha)}.`;
+    } else {
+      $("fechaAviso").innerHTML = r.fecha !== f
+        ? `<p class="aviso">El ${fechaAR(f)} no hay cotización (fin de semana, feriado o sin dato). Se muestra la del último día hábil anterior: <b>${fechaAR(r.fecha)}</b>.</p>` : "";
+      $("fechaPrecio").innerHTML = precioHTML(r.venta);
+      $("fechaPie").textContent = `Venta del día seleccionado (${fechaAR(r.fecha)}). Compra: ${ARS.format(r.compra)}. El conversor usa esta fecha.`;
+    }
+
+    // Conversor USD a pesos
+    const m = parseFloat($("monto").value) || 0;
+    $("convEtiqueta").textContent = `Equivale a (cotización ${lado}, ${tipo})`;
+    if (!r) {
+      $("convResultado").innerHTML = '<span class="sym">$</span>—';
+      $("convPie").textContent = "No hay cotización para esa fecha.";
+    } else {
+      $("convResultado").innerHTML = precioHTML(round2(m * r[lado]));
+      $("convPie").textContent = `a ${ARS.format(r[lado])} por dólar · cotización del ${fechaAR(r.fecha)}`;
+    }
+  }
+
+  // ---------- Estadísticas ----------
+  const ICONOS = {
+    barras: '<path d="M6 20V11M12 20V4M18 20v-6"/>',
+    arriba: '<path d="M7 17 17 7M8 7h9v9"/>',
+    abajo: '<path d="M17 7 7 17M16 17H7V8"/>',
+    tendencia: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    calendario: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+  };
+  const icono = (clave, color) => `<div class="ico" style="background:var(--${color})"><svg viewBox="0 0 24 24">${ICONOS[clave]}</svg></div>`;
+
+  function renderStats(dias) {
+    const s = enRango(dias);
+    const max = s.reduce((a, x) => (x.venta > a.venta ? x : a));
+    const min = s.reduce((a, x) => (x.venta < a.venta ? x : a));
+    const v = (s[s.length - 1].venta / s[0].venta - 1) * 100;
+    $("stats").innerHTML = `
+      <div class="stat">${icono("barras", "mint")}<div><small>Promedio del período</small><b>${ARS.format(avg(s, "venta"))}</b></div></div>
+      <div class="stat" title="${fechaAR(max.fecha)}">${icono("arriba", "purple")}<div><small>Máximo</small><b>${ARS.format(max.venta)}</b></div></div>
+      <div class="stat" title="${fechaAR(min.fecha)}">${icono("abajo", "peach")}<div><small>Mínimo</small><b>${ARS.format(min.venta)}</b></div></div>
+      <div class="stat">${icono("tendencia", "lime")}<div><small>Variación</small><b class="${v >= 0 ? "pos" : "neg"}">${pct(v)}</b></div></div>`;
+    $("statsNota").textContent = `Calculados sobre la venta de los últimos ${rango} días (${s.length} cotizaciones, del ${fechaAR(s[0].fecha)} al ${fechaAR(s[s.length - 1].fecha)}).`;
+  }
+
+  // ---------- Cierres de mes ----------
+  function mesesDe(dias) {
+    const m = new Map();
+    for (const d of dias) { const k = d.fecha.slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(d); }
+    return [...m.entries()].map(([mes, a]) => ({ mes, cierre: a[a.length - 1], pc: avg(a, "compra"), pv: avg(a, "venta"), n: a.length }));
+  }
+
+  function renderCierres(dias) {
+    const todos = mesesDe(dias);
+    const hoy = new Date();
+    const ymHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
+    const colores = ["mint", "purple", "peach", "lime"];
+    const filas = todos.slice(-6).map((m, i) => {
+      const idx = todos.indexOf(m);
+      const prev = todos[idx - 1];
+      const delta = prev ? (m.cierre.venta / prev.cierre.venta - 1) * 100 : null;
+      const parcial = m.mes === ymHoy ? " (parcial)" : "";
+      return `<div class="mes">
+        <div class="ico" style="background:var(--${colores[idx % colores.length]})"><svg viewBox="0 0 24 24">${ICONOS.calendario}</svg></div>
+        <div class="info"><b>${mesTxt(m.mes)}${parcial}</b><small>Promedio ${ARS.format(m.pv)}</small></div>
+        <div class="val">${ARS.format(m.cierre.venta)}<small class="${delta == null ? "" : delta >= 0 ? "pos" : "neg"}">${delta == null ? "Primer mes" : pct(delta)}</small></div>
+      </div>`;
+    }).join("");
+    $("cierres").innerHTML = filas;
+  }
+
+  // ---------- CSV (separador ";" y coma decimal, con BOM para Excel) ----------
+  function descargar(nombre, filas) {
+    const csv = "﻿" + filas.map((f) => f.join(";")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function csvRango() {
+    const ref = diasDe("billete").concat(diasDe("divisa")).map((x) => x.fecha).sort().pop();
+    if (!ref) return;
+    const d = addDias(ref, -(rango - 1));
+    const b = new Map(diasDe("billete").map((x) => [x.fecha, x]));
+    const v = new Map(diasDe("divisa").map((x) => [x.fecha, x]));
+    const fechas = [...new Set([...b.keys(), ...v.keys()])].sort().filter((f) => f >= d);
+    const filas = [["fecha", "billete_compra", "billete_venta", "divisa_compra", "divisa_venta"]];
+    for (const f of fechas) {
+      const x = b.get(f), y = v.get(f);
+      filas.push([fechaAR(f), coma(x && x.compra), coma(x && x.venta), coma(y && y.compra), coma(y && y.venta)]);
+    }
+    descargar(`cotizacion_bna_ultimos_${rango}_dias.csv`, filas);
+  }
+
+  function csvCierres() {
+    const filas = [["mes", "fecha_cierre", "compra_cierre", "venta_cierre", "promedio_compra", "promedio_venta", "dias"]];
+    for (const m of mesesDe(diasDe(tipo))) {
+      filas.push([mesTxt(m.mes), fechaAR(m.cierre.fecha), coma(m.cierre.compra), coma(m.cierre.venta), coma(m.pc), coma(m.pv), m.n]);
+    }
+    descargar(`cierres_mensuales_bna_${tipo}.csv`, filas);
+  }
+
+  // ---------- Orquestación ----------
+  function marcar(id, attr, valor) {
+    document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === String(valor))));
+  }
+
+  function renderTodo() {
+    marcar("tipo", "tipo", tipo); marcar("rango", "rango", rango); marcar("lado", "lado", lado);
+    const dias = diasDe(tipo);
+    if (!dias.length) {
+      $("precioGran").innerHTML = '<span class="sym">$</span>—';
+      $("chips").innerHTML = `<span class="vacio">Todavía no hay cotizaciones de ${tipo} registradas.</span>`;
+      for (const id of ["actualizada", "grafico", "ejex", "stats", "statsNota", "cierres", "fechaPrecio", "fechaPie", "fechaAviso", "convPie"]) $(id).innerHTML = "";
+      return;
+    }
+    if (!$("fecha").value) $("fecha").value = dias[dias.length - 1].fecha;
+    renderGran(dias); renderFechaYConversor(dias); renderStats(dias); renderCierres(dias);
+  }
+
+  document.querySelectorAll("#tipo button").forEach((b) => b.addEventListener("click", () => { tipo = b.dataset.tipo; renderTodo(); }));
+  document.querySelectorAll("#rango button").forEach((b) => b.addEventListener("click", () => { rango = +b.dataset.rango; renderTodo(); }));
+  document.querySelectorAll("#lado button").forEach((b) => b.addEventListener("click", () => { lado = b.dataset.lado; renderTodo(); }));
+  for (const id of ["fecha", "monto"]) $(id).addEventListener("input", () => { const d = diasDe(tipo); if (d.length) renderFechaYConversor(d); });
+  $("csvRango").addEventListener("click", csvRango);
+  $("csvCierres").addEventListener("click", csvCierres);
+
+  fetch("data/cotizaciones.json", { cache: "no-store" })
+    .then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then((data) => { hist = data; if (!hist.length) throw new Error("vacío"); renderTodo(); })
+    .catch(() => { $("chips").innerHTML = '<span class="vacio">Todavía no hay cotizaciones registradas. Volvé a probar en un rato.</span>'; });
+})();
+</script>
+</body>
+</html>
