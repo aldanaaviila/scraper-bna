@@ -205,5 +205,15 @@
   "divisa_venta": 1629.0,
   "divisa_fecha": "2026-12-23",
   "capturado_utc": "2026-12-23T23:51:06+00:00"
+ },
+ {
+  "fecha": "2026-12-24",
+  "hora": "15:00",
+  "compra": 1605.0,
+  "venta": 1655.0,
+  "divisa_compra": 1621.0,
+  "divisa_venta": 1630.0,
+  "divisa_fecha": "2026-12-24",
+  "capturado_utc": "2026-12-24T19:29:45+00:00"
  }
 ]
